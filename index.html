@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Food Practice – Class 2F</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f5f3ee; color: #2c2c2a; min-height: 100vh; padding: 1.5rem 1rem 3rem; }
+  .app { max-width: 700px; margin: 0 auto; }
+  .header { text-align: center; margin-bottom: 2rem; }
+  .header .school { font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; color: #888780; margin-bottom: 6px; }
+  .header h1 { font-size: 26px; font-weight: 600; color: #2c2c2a; margin-bottom: 4px; }
+  .header p { font-size: 15px; color: #5f5e5a; }
+  .score-bar { display: flex; gap: 8px; justify-content: center; margin-bottom: 1.5rem; flex-wrap: wrap; }
+  .score-pill { font-size: 13px; padding: 5px 16px; border-radius: 20px; font-weight: 600; }
+  .score-pill.total { background: #e6f1fb; color: #0c447c; border: 1px solid #b5d4f4; }
+  .score-pill.correct { background: #eaf3de; color: #3b6d11; border: 1px solid #c0dd97; }
+  .score-pill.wrong { background: #fcebeb; color: #a32d2d; border: 1px solid #f7c1c1; }
+  .progress-wrap { height: 8px; background: #d3d1c7; border-radius: 4px; margin-bottom: 2rem; overflow: hidden; }
+  .progress-bar { height: 100%; background: #1d9e75; border-radius: 4px; transition: width 0.4s ease; }
+  .section-divider { font-size: 13px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #888780; margin: 2rem 0 1rem; padding-bottom: 8px; border-bottom: 1px solid #d3d1c7; }
+  .exercise { background: #fff; border: 1px solid #d3d1c7; border-radius: 12px; padding: 1.25rem 1.5rem; margin-bottom: 1rem; }
+  .ex-title { font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #b4b2a9; margin-bottom: 0.6rem; }
+  .ex-question { font-size: 17px; color: #2c2c2a; margin-bottom: 0.5rem; line-height: 1.4; }
+  .ex-italian { font-size: 13px; color: #888780; margin-bottom: 10px; font-style: italic; }
+  .visual-hint { display: flex; align-items: center; gap: 14px; background: #f5f3ee; border: 1px solid #d3d1c7; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
+  .visual-hint .hint-emoji { font-size: 48px; line-height: 1; flex-shrink: 0; }
+  .visual-hint .hint-text { font-size: 13px; color: #5f5e5a; line-height: 1.6; }
+  .visual-hint .hint-text strong { font-size: 15px; color: #2c2c2a; display: block; margin-bottom: 3px; }
+  .rule-box { background: #e6f1fb; border: 1px solid #b5d4f4; border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; font-size: 13px; color: #185fa5; line-height: 1.6; }
+  .rule-box strong { display: block; font-size: 14px; color: #0c447c; margin-bottom: 4px; }
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .option-btn { padding: 10px 14px; border: 1px solid #d3d1c7; border-radius: 8px; background: #f5f3ee; color: #2c2c2a; font-size: 15px; cursor: pointer; text-align: left; transition: background 0.15s, border-color 0.15s; font-family: inherit; }
+  .option-btn:hover:not(:disabled) { background: #e8e6e0; border-color: #b4b2a9; }
+  .option-btn.correct { background: #eaf3de; border-color: #639922; color: #27500a; font-weight: 600; }
+  .option-btn.wrong { background: #fcebeb; border-color: #e24b4a; color: #791f1f; }
+  .option-btn:disabled { cursor: default; }
+  .feedback { margin-top: 10px; font-size: 14px; padding: 9px 13px; border-radius: 8px; display: none; line-height: 1.5; }
+  .feedback.show { display: block; }
+  .feedback.ok { background: #eaf3de; color: #3b6d11; border: 1px solid #c0dd97; }
+  .feedback.ko { background: #fcebeb; color: #a32d2d; border: 1px solid #f7c1c1; }
+  .match-grid { display: flex; flex-direction: column; gap: 8px; }
+  .match-row { display: flex; align-items: center; gap: 10px; }
+  .match-word { font-size: 15px; font-weight: 600; min-width: 130px; color: #2c2c2a; }
+  .match-select { flex: 1; padding: 9px; border: 1px solid #d3d1c7; border-radius: 8px; background: #f5f3ee; color: #2c2c2a; font-size: 14px; cursor: pointer; font-family: inherit; }
+  .match-select.correct { background: #eaf3de; border-color: #639922; color: #27500a; }
+  .match-select.wrong { background: #fcebeb; border-color: #e24b4a; color: #791f1f; }
+  .check-btn { margin-top: 12px; padding: 10px 24px; border: 1px solid #d3d1c7; border-radius: 8px; background: #f5f3ee; color: #2c2c2a; font-size: 15px; cursor: pointer; font-weight: 600; font-family: inherit; transition: background 0.15s; }
+  .check-btn:hover { background: #e8e6e0; }
+  .reset-btn { display: block; margin: 2rem auto 0; padding: 12px 32px; border: 1px solid #d3d1c7; border-radius: 8px; background: #fff; color: #5f5e5a; font-size: 15px; cursor: pointer; font-family: inherit; transition: background 0.15s; }
+  .reset-btn:hover { background: #e8e6e0; }
+  .final-msg { text-align: center; margin-top: 2rem; padding: 2rem; background: #fff; border: 1px solid #d3d1c7; border-radius: 12px; display: none; }
+  .final-msg.show { display: block; }
+  .final-msg .score-big { font-size: 52px; font-weight: 700; color: #1d9e75; }
+  .final-msg p { font-size: 16px; color: #5f5e5a; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <div class="school">IIS D. A. Azuni, Cagliari — A.S. 2025/26</div>
+    <h1>🍎 English Food Practice</h1>
+    <p>Class 2F — esercitati prima della verifica!</p>
+  </div>
+
+  <div class="score-bar">
+    <span class="score-pill total"   id="pill-total">Domande: 0</span>
+    <span class="score-pill correct" id="pill-correct">✓ Corrette: 0</span>
+    <span class="score-pill wrong"   id="pill-wrong">✗ Sbagliate: 0</span>
+  </div>
+
+  <div class="progress-wrap"><div class="progress-bar" id="progress" style="width:0%"></div></div>
+
+  <div class="section-divider">Esercizio 1 — Categoria del cibo</div>
+  <div id="cat-exercises"></div>
+
+  <div class="section-divider">Esercizio 2 — I pasti in italiano</div>
+  <div class="exercise">
+    <div class="ex-title">Abbina ogni pasto alla sua traduzione italiana</div>
+    <div class="match-grid" id="meal-grid"></div>
+    <button class="check-btn" onclick="checkMeals()">Controlla ✓</button>
+    <div class="feedback" id="meal-feedback"></div>
+  </div>
+
+  <div class="section-divider">Esercizio 3 — Contenitori e porzioni</div>
+  <div id="container-exercises"></div>
+
+  <div class="section-divider">Esercizio 4 — Much, Many, Some, Any</div>
+  <div id="grammar-exercises"></div>
+
+  <div class="final-msg" id="final-msg">
+    <div class="score-big" id="final-score"></div>
+    <p id="final-text"></p>
+  </div>
+
+  <button class="reset-btn" onclick="location.reload()">🔄 Ricomincia da capo</button>
+
+</div>
+<script>
+let correct = 0, wrong = 0, answered = 0;
+const TOTAL = 36;
+
+function updateScore() {
+  document.getElementById('pill-total').textContent   = 'Domande: '    + answered;
+  document.getElementById('pill-correct').textContent = '✓ Corrette: ' + correct;
+  document.getElementById('pill-wrong').textContent   = '✗ Sbagliate: '+ wrong;
+  document.getElementById('progress').style.width = Math.round((answered / TOTAL) * 100) + '%';
+  if (answered >= TOTAL) showFinal();
+}
+
+function showFinal() {
+  const pct = Math.round((correct / TOTAL) * 100);
+  document.getElementById('final-msg').className = 'final-msg show';
+  document.getElementById('final-score').textContent = correct + '/' + TOTAL;
+  document.getElementById('final-text').textContent =
+    pct >= 90 ? '🌟 Fantastico! Sei pronto per la verifica!' :
+    pct >= 70 ? '👍 Bene! Ripassare ancora un po\' e sarà perfetto.' :
+    pct >= 50 ? '📚 Continua ad esercitarti, ci sei quasi!' :
+                '💪 Non mollare! Riprova dall\'inizio.';
+}
+
+function shuffle(arr) { return [...arr].sort(() => Math.random() - 0.5); }
+
+function markAnswer(optsId, chosen, ans, btn, fbId, okMsg, koMsg) {
+  document.getElementById(optsId).querySelectorAll('button').forEach(b => {
+    b.disabled = true;
+    if (b.textContent.trim() === ans) b.className = 'option-btn correct';
+  });
+  answered++;
+  if (chosen === ans) { btn.className = 'option-btn correct'; correct++; showFb(fbId, true,  okMsg); }
+  else                { btn.className = 'option-btn wrong';   wrong++;   showFb(fbId, false, koMsg); }
+  updateScore();
+}
+
+function showFb(id, ok, msg) {
+  const el = document.getElementById(id);
+  el.className = 'feedback show ' + (ok ? 'ok' : 'ko');
+  el.textContent = msg;
+}
+
+/* ── EXERCISE 1 ─────────────────────────────────── */
+const allCatQ = [
+  { emoji:'🍎', word:'Apple',        answer:'Fruit' },
+  { emoji:'🥓', word:'Bacon',        answer:'Meat & Fish' },
+  { emoji:'🥕', word:'Carrots',      answer:'Vegetables' },
+  { emoji:'🧀', word:'Cheese',       answer:'Dairies' },
+  { emoji:'🐔', word:'Chicken',      answer:'Meat & Fish' },
+  { emoji:'☕', word:'Coffee',       answer:'Drinks' },
+  { emoji:'🥛', word:'Milk',         answer:'Dairies' },
+  { emoji:'🍊', word:'Orange juice', answer:'Drinks' },
+  { emoji:'🍐', word:'Pear',         answer:'Fruit' },
+  { emoji:'🥔', word:'Potato',       answer:'Vegetables' },
+  { emoji:'🍓', word:'Strawberry',   answer:'Fruit' },
+  { emoji:'🍅', word:'Tomato',       answer:'Vegetables' },
+  { emoji:'🐟', word:'Salmon',       answer:'Meat & Fish' },
+  { emoji:'🦐', word:'Shrimp',       answer:'Meat & Fish' },
+  { emoji:'🍷', word:'Wine',         answer:'Drinks' },
+  { emoji:'🐠', word:'Tuna',         answer:'Meat & Fish' },
+  { emoji:'🍉', word:'Watermelon',   answer:'Fruit' },
+  { emoji:'🥩', word:'Steak',        answer:'Meat & Fish' },
+  { emoji:'🌭', word:'Sausages',     answer:'Meat & Fish' },
+  { emoji:'🍦', word:'Yogurt',       answer:'Dairies' },
+];
+const categories = ['Fruit','Vegetables','Dairies','Drinks','Meat & Fish'];
+const catWrap = document.getElementById('cat-exercises');
+
+function pickCat(i, chosen, btn) {
+  const q = allCatQ[i];
+  const cont = document.getElementById('c' + i);
+  const fb   = document.getElementById('cf' + i);
+  cont.querySelectorAll('button').forEach(b => {
+    b.disabled = true;
+    if (b.textContent.trim() === q.answer) b.className = 'option-btn correct';
+  });
+  answered++;
+  if (chosen === q.answer) {
+    btn.className = 'option-btn correct';
+    fb.className = 'feedback show ok';
+    fb.textContent = '✓ Bravo! "' + q.answer + '" è corretto!';
+    correct++;
+  } else {
+    btn.className = 'option-btn wrong';
+    fb.className = 'feedback show ko';
+    fb.textContent = '✗ No... La risposta giusta è: ' + q.answer;
+    wrong++;
+  }
+  updateScore();
+}
+
+allCatQ.forEach((q, i) => {
+  const d = document.createElement('div');
+  d.className = 'exercise';
+
+  const optsDiv = document.createElement('div');
+  optsDiv.className = 'options';
+  optsDiv.id = 'c' + i;
+  shuffle(categories).forEach(o => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.textContent = o;
+    btn.addEventListener('click', function() { pickCat(i, o, this); });
+    optsDiv.appendChild(btn);
+  });
+
+  d.innerHTML = `
+    <div class="ex-title">In quale categoria va?</div>
+    <div style="font-size:48px;line-height:1;margin-bottom:6px">${q.emoji}</div>
+    <div class="ex-question">${q.word}</div>`;
+  d.appendChild(optsDiv);
+  const fb = document.createElement('div');
+  fb.className = 'feedback';
+  fb.id = 'cf' + i;
+  d.appendChild(fb);
+  catWrap.appendChild(d);
+});
+
+/* ── EXERCISE 2 ─────────────────────────────────── */
+const meals = [
+  { en:'Breakfast', emoji:'🍳', it:'Colazione' },
+  { en:'Lunch',     emoji:'🍝', it:'Pranzo' },
+  { en:'Dinner',    emoji:'🥩', it:'Cena' },
+  { en:'Snack',     emoji:'🍪', it:'Merenda' },
+];
+let mealsChecked = false;
+const mealAnswers = meals.map(m=>m.it);
+const mealGrid = document.getElementById('meal-grid');
+meals.forEach((m,i) => {
+  const row = document.createElement('div'); row.className = 'match-row';
+  row.innerHTML = `<span class="match-word">${m.emoji} ${m.en}</span>
+    <select class="match-select" id="ms${i}">
+      <option value="">-- scegli --</option>
+      ${shuffle(mealAnswers).map(o=>`<option value="${o}">${o}</option>`).join('')}
+    </select>`;
+  mealGrid.appendChild(row);
+});
+function checkMeals() {
+  if (mealsChecked) return; mealsChecked = true;
+  let ok = true;
+  meals.forEach((m,i) => {
+    const s = document.getElementById('ms'+i); s.disabled = true; answered++;
+    if (s.value === m.it) { s.className='match-select correct'; correct++; }
+    else { s.className='match-select wrong'; wrong++; ok=false; }
+  });
+  showFb('meal-feedback', ok,
+    ok ? '✓ Perfetto! Tutti i pasti sono corretti!'
+       : '✗ Qualche errore... Breakfast=Colazione, Lunch=Pranzo, Dinner=Cena, Snack=Merenda');
+  updateScore();
+}
+
+/* ── EXERCISE 3 ─────────────────────────────────── */
+const contQs = [
+  { q:'A ___ of water',  emoji:'🍶', label:"bottiglia d'acqua",  answer:'bottle', opts:['bottle','glass','cup','tin'] },
+  { q:'A ___ of coffee', emoji:'☕', label:'tazza di caffè',      answer:'cup',    opts:['cup','glass','bottle','box'] },
+  { q:'A ___ of cereal', emoji:'📦', label:'scatola di cereali',  answer:'box',    opts:['box','tin','slice','drop'] },
+  { q:'A ___ of pizza',  emoji:'🍕', label:'fetta di pizza',      answer:'slice',  opts:['slice','pinch','drop','glass'] },
+  { q:'A ___ of salt',   emoji:'🤏', label:'pizzico di sale',     answer:'pinch',  opts:['pinch','drop','slice','cup'] },
+  { q:'A ___ of oil',    emoji:'💧', label:"goccia d'olio",       answer:'drop',   opts:['drop','pinch','bottle','tin'] },
+];
+
+function pickCont(i, chosen, btn) {
+  const q = contQs[i];
+  const cont = document.getElementById('co' + i);
+  const fb   = document.getElementById('cof' + i);
+  cont.querySelectorAll('button').forEach(b => {
+    b.disabled = true;
+    if (b.textContent.trim() === q.answer) b.className = 'option-btn correct';
+  });
+  answered++;
+  if (chosen === q.answer) {
+    btn.className = 'option-btn correct';
+    fb.className = 'feedback show ok';
+    fb.textContent = '✓ Corretto! "' + q.answer + '" è giusto!';
+    correct++;
+  } else {
+    btn.className = 'option-btn wrong';
+    fb.className = 'feedback show ko';
+    fb.textContent = '✗ No... La risposta giusta è: "' + q.answer + '"';
+    wrong++;
+  }
+  updateScore();
+}
+
+const contWrap = document.getElementById('container-exercises');
+contQs.forEach((q, i) => {
+  const d = document.createElement('div');
+  d.className = 'exercise';
+  const btns = shuffle(q.opts).map(o => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.textContent = o;
+    btn.addEventListener('click', function() { pickCont(i, o, this); });
+    return btn;
+  });
+  const optsDiv = document.createElement('div');
+  optsDiv.className = 'options';
+  optsDiv.id = 'co' + i;
+  btns.forEach(b => optsDiv.appendChild(b));
+
+  d.innerHTML = `
+    <div class="ex-title">Contenitore o porzione giusta</div>
+    <div class="ex-question">${q.q}</div>
+    <div class="visual-hint">
+      <span class="hint-emoji">${q.emoji}</span>
+      <div class="hint-text"><strong>${q.label}</strong></div>
+    </div>`;
+  d.appendChild(optsDiv);
+  const fb = document.createElement('div');
+  fb.className = 'feedback';
+  fb.id = 'cof' + i;
+  d.appendChild(fb);
+  contWrap.appendChild(d);
+});
+
+/* ── EXERCISE 4 ─────────────────────────────────── */
+const gramQs = [
+  { s:'How ___ flour do I need?',       it:'Di quanta farina ho bisogno?',    emoji:'🌾', label:'flour = farina (polvere, non si conta)',      rule:'MUCH → liquidi e polveri (farina, zucchero, acqua, latte...)',               answer:'much', opts:['much','many'] },
+  { s:'How ___ eggs do we have?',        it:'Quante uova abbiamo?',            emoji:'🥚', label:'eggs = uova (si contano: 1 egg, 2 eggs...)',   rule:'MANY → cose che si contano una per una (uova, banane, biscotti...)',         answer:'many', opts:['much','many'] },
+  { s:"There isn't ___ orange juice.",   it:"Non c'e molto succo d'arancia.",  emoji:'🍊', label:'orange juice = succo (liquido)',               rule:'MUCH → liquidi e polveri. Frase negativa (is not) → much.',                  answer:'much', opts:['much','many'] },
+  { s:"We haven't got ___ bananas.",     it:'Non abbiamo molte banane.',       emoji:'🍌', label:'bananas = banane (si contano)',                rule:'MANY → cose che si contano. Frase negativa (have not) → many.',              answer:'many', opts:['much','many'] },
+  { s:'Please, put ___ water in the jug.', it:"Metti dell'acqua nella caraffa.", emoji:'💧', label:'water = acqua (liquido). Frase affermativa',          rule:'SOME → frasi affermative (SI). ANY → frasi negative (NO) e domande (?).',   answer:'some', opts:['some','any'] },
+  { s:"I do not put ___ salt in my food.", it:'Non metto sale nel mio cibo.',  emoji:'🧂', label:'salt = sale. Frase negativa',                 rule:'ANY → frasi NEGATIVE (do not / does not / have not...) e nelle domande.',   answer:'any',  opts:['some','any'] },
+];
+
+function pickGram(i, chosen, btn) {
+  const q = gramQs[i];
+  const cont = document.getElementById('go' + i);
+  const fb   = document.getElementById('gof' + i);
+  cont.querySelectorAll('button').forEach(b => {
+    b.disabled = true;
+    if (b.textContent.trim() === q.answer) b.className = 'option-btn correct';
+  });
+  answered++;
+  if (chosen === q.answer) {
+    btn.className = 'option-btn correct';
+    fb.className = 'feedback show ok';
+    fb.textContent = '✓ Corretto! Ottimo lavoro!';
+    correct++;
+  } else {
+    btn.className = 'option-btn wrong';
+    fb.className = 'feedback show ko';
+    fb.textContent = '✗ No! La risposta giusta è "' + q.answer + '". Rileggi la regola!';
+    wrong++;
+  }
+  updateScore();
+}
+
+const gramWrap = document.getElementById('grammar-exercises');
+gramQs.forEach((q, i) => {
+  const d = document.createElement('div');
+  d.className = 'exercise';
+
+  const btns = q.opts.map(o => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.textContent = o;
+    btn.style.cssText = 'font-size:17px;font-weight:600;text-align:center';
+    btn.addEventListener('click', function() { pickGram(i, o, this); });
+    return btn;
+  });
+  const optsDiv = document.createElement('div');
+  optsDiv.className = 'options';
+  optsDiv.id = 'go' + i;
+  btns.forEach(b => optsDiv.appendChild(b));
+
+  d.innerHTML = `
+    <div class="ex-title">Much / Many / Some / Any</div>
+    <div class="ex-question">${q.s}</div>
+    <div class="ex-italian">${q.it}</div>
+    <div class="visual-hint">
+      <span class="hint-emoji">${q.emoji}</span>
+      <div class="hint-text"><strong>${q.label}</strong></div>
+    </div>
+    `;
+  d.appendChild(optsDiv);
+  const fb = document.createElement('div');
+  fb.className = 'feedback';
+  fb.id = 'gof' + i;
+  d.appendChild(fb);
+  gramWrap.appendChild(d);
+});
+
+updateScore();
+</script>
+</body>
+</html>
